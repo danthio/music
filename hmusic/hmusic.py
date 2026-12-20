@@ -431,17 +431,23 @@ im_dict={
 }
 
 
-def darken_border(im,border=17):
+def border_color_config(im,border=17,_col_="#000000",_con_=0):
 
     w,h=im.size
 
     im_=Image.new("RGBA",(w+border*2,h+border*2),(0,0,0,0))
+
+    _col_=hex_to_rgb(_col_)
 
 
     w,h=w+border*2,h+border*2
     im_.paste(im,(border,border))
 
     pixels=im_.load()
+
+
+
+    _ar_=[]
 
 
     con=0
@@ -461,7 +467,9 @@ def darken_border(im,border=17):
 
                         if im_.getpixel((x-(b+1),y))[-1]==0:
 
-                            pixels[x-(b+1),y]=(0,0,0,255)
+                            pixels[x-(b+1),y]=(*_col_,255)
+
+                            _ar_.append((x-(b+1),y))
 
                     con=1
             else:
@@ -488,7 +496,9 @@ def darken_border(im,border=17):
 
                         if im_.getpixel((x_+(b+1),y))[-1]==0:
 
-                            pixels[x_+(b+1),y]=(0,0,0,255)
+                            pixels[x_+(b+1),y]=(*_col_,255)
+
+                            _ar_.append((x_+(b+1),y))
 
                     con=1
             else:
@@ -522,7 +532,9 @@ def darken_border(im,border=17):
 
                         if im_.getpixel((x,y-(b+1)))[-1]==0:
 
-                            pixels[x,y-(b+1)]=(0,0,0,255)
+                            pixels[x,y-(b+1)]=(*_col_,255)
+
+                            _ar_.append((x,y-(b+1)))
 
                     con=1
             else:
@@ -549,7 +561,9 @@ def darken_border(im,border=17):
 
                         if im_.getpixel((x,y_+(b+1)))[-1]==0:
 
-                            pixels[x,y_+(b+1)]=(0,0,0,255)
+                            pixels[x,y_+(b+1)]=(*_col_,255)
+
+                            _ar_.append((x,y_+(b+1)))
 
                     con=1
             else:
@@ -559,6 +573,11 @@ def darken_border(im,border=17):
             y_-=1
 
     root.after(8,update)
+
+
+    if _con_==1:
+
+        return _ar_
 
     return im_
 
@@ -643,7 +662,7 @@ def change_theme(pcol):
         
         if i!="cursor.png" and i!="circle.png" and i!="no-music.png" and con==0:
 
-            image_=darken_border(image_)
+            image_=border_color_config(image_)
 
 
 
@@ -655,11 +674,11 @@ def change_theme(pcol):
 
             if i=="no-music.png" and i_[1]==300:
 
-                im3_=darken_border(image_,3)
+                im3_=border_color_config(image_,3)
 
 
             elif i=="no-music.png" and i_[1]==25:
-                im3_=darken_border(image_)
+                im3_=border_color_config(image_)
 
 
 
@@ -10610,7 +10629,7 @@ def load_im(con=0):
 
                 pixels[x_,y_]=(*col,255)
 
-    im_=darken_border(im_,border=4)
+    im_=border_color_config(im_,border=4)
 
     im_=im_.resize((100,int(100*y/x)))
 
@@ -12495,10 +12514,19 @@ def draw_effects(w,h,val,_col_,con,col2=None):
         root.after(4,update)
 
 
+
+
+
+
     im2_=im2_.resize((int(x*vr),int(y*vr)))
 
-
     im.paste(im2_,(int((w_-int(x*vr))/2),int((h_-int(y*vr))/2)))
+
+
+
+
+
+
 
 
 
@@ -12793,9 +12821,38 @@ def draw_effects(w,h,val,_col_,con,col2=None):
     im=im.crop((0,0,w_,h_))
 
     im=im.resize((w,h))
+
+
+    pixels=im.load()
             
 
+    im_=Image.open("data/im_ref/musical_note2.png")
+
+    x,y=im_.size
+
+
+    ar=border_color_config(im_,border=2,_col_=_theme[0],_con_=1)
+
+
+
+    x_=(w-x)/2-2
+    y_=(h-y)/2-2
+
+    for i in ar:
+
+        x,y=i
+
+
+        _x=int(round(x_+x,0))
+        _y=int(round(y_+y,0))
+
+        pixels[_x,_y]=(*hex_to_rgb(_theme[0]),255)
+
+
+
             
+
+
 
 
     return im
