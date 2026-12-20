@@ -12474,6 +12474,8 @@ def convert_(im,col,con):
     return image
 
 def draw_effects(w,h,val,_col_,con,col2=None):
+    global theme_st2,te_var
+    global _theme
 
     vr=10
 
@@ -12831,7 +12833,7 @@ def draw_effects(w,h,val,_col_,con,col2=None):
     x,y=im_.size
 
 
-    ar=border_color_config(im_,border=2,_col_=_theme[0],_con_=1)
+    ar=border_color_config(im_,border=2,_con_=1)
 
 
 
@@ -12846,7 +12848,12 @@ def draw_effects(w,h,val,_col_,con,col2=None):
         _x=int(round(x_+x,0))
         _y=int(round(y_+y,0))
 
-        pixels[_x,_y]=(*hex_to_rgb(_theme[0]),255)
+        col=_theme[0]
+
+        if theme_st2==1:
+            col=te_var
+
+        pixels[_x,_y]=(*hex_to_rgb(col),255)
 
 
 
