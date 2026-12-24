@@ -10575,7 +10575,7 @@ def load_im(con=0):
 
 
 
-    progx=fcircle(50,(*hex_to_rgb(_theme[1][-1]),255),(*hex_to_rgb(_theme[1][-1]),255),1)
+    progx=fcircle(50,_theme[0],"#000000",1)
 
 
 
@@ -15211,6 +15211,10 @@ def can_lyrics_b1(e):
     global current_playing,songs_status,select_st
     global _songs_
     global sb4_h,sb4_h_,sb4_st,sb4_hp
+    global del_st
+
+    if del_st==1:
+        return
 
 
 
