@@ -268,7 +268,6 @@ def configure_theme(pcol):
 def create_dark_im():
 
     ar=[
-    ["circle.png",[62,32,10,6,9]],
     ["quit.png",[27,22]],
     ["search.png",[27]],
     ["theme.png",[27]],
@@ -392,12 +391,9 @@ im_dict={
 "crop2":[("crop2",25)],
 "theme":[("theme",25)],
 "cursor":[("cursor",30)],
-"circlex":[("circlex",50)],
 "musical_note1":[("musical_note1",30)],
 "musical_note2":[("musical_note2",30),("musical_note3",20)],
 "search":[("search",25)],
-"circle8":[("circle8",6)],
-"circle":[("circle",60),("circle2",50),("circle3",30),("circle4",20),("circle7",8),("circle5",7),("circle10",7),("circle6",4),("circle9",3)],
 "quit":[("quit",25),("bin",25),("cancel",20)],
 "minimize":[("minimize",25)],
 "favourite2":[("favourite2",25)],
@@ -431,7 +427,7 @@ im_dict={
 }
 
 
-def border_color_config(im,border=17,_col_="#000000",_con_=0):
+def border_color_config(im,border=4,_col_="#000000",_con_=0):
 
     w,h=im.size
 
@@ -615,6 +611,10 @@ def change_theme(pcol):
         con=0
 
         im=Image.open("data/im_ref/"+i)
+
+        if not i=="no-music":
+
+            im=im.resize((120,120))
 
 
         x,y=im.size
@@ -10301,16 +10301,40 @@ def load_im(con=0):
     if con==1:
         return
 
-    circle=ImageTk.PhotoImage(file="data/circle.png")
-    circle2=ImageTk.PhotoImage(file="data/circle2.png")
-    circle3=ImageTk.PhotoImage(file="data/circle3.png")
-    circle4=ImageTk.PhotoImage(file="data/circle4.png")
-    circle5=ImageTk.PhotoImage(file="data/circle5.png")
-    circle6=ImageTk.PhotoImage(file="data/circle6.png")
-    circle7=ImageTk.PhotoImage(round_im(_theme[0],"#000000",1,12,12,6,0))#ImageTk.PhotoImage(file="data/circle7.png")
-    circle8=ImageTk.PhotoImage(file="data/circle8.png")
-    circle9=ImageTk.PhotoImage(file="data/circle9.png")
-    circle10=ImageTk.PhotoImage(file="data/circle10.png")
+
+    def fcircle(sz,fill,outline,width):
+
+        r=8
+
+
+
+        im=Image.new("RGBA",(int(sz*r),int(sz*r)),(0,0,0,0))
+        draw=ImageDraw.Draw(im)
+
+        draw.ellipse((0,0,int(sz*r),int(sz*r)),fill=fill,outline=outline,width=int(round(r*width)))
+
+        im=im.resize((sz,sz))
+
+        return im
+
+
+    circle=ImageTk.PhotoImage(fcircle(60,_theme[0],_theme[0],1))
+    circle2=ImageTk.PhotoImage(fcircle(50,_theme[0],_theme[0],1))
+    circle3=ImageTk.PhotoImage(fcircle(30,_theme[0],_theme[0],1))
+    circle4=ImageTk.PhotoImage(fcircle(20,_theme[0],_theme[0],1))
+    circle5=ImageTk.PhotoImage(fcircle(7,_theme[0],_theme[0],1))
+    circle6=ImageTk.PhotoImage(fcircle(4,_theme[0],_theme[0],1))
+    circle7=ImageTk.PhotoImage(fcircle(8,_theme[0],"#000000",1))#ImageTk.PhotoImage(file="data/circle7.png")
+
+    col=hex_to_rgb(_theme[0])
+    mxc=max(col)
+    col=(int(col[0]*32/mxc),int(col[1]*32/mxc),int(col[2]*32/mxc))
+
+    col="#%02x%02x%02x" % col
+
+    circle8=ImageTk.PhotoImage(fcircle(6,col,col,1))
+    circle9=ImageTk.PhotoImage(fcircle(3,_theme[0],_theme[0],1))
+    circle10=ImageTk.PhotoImage(fcircle(7,_theme[0],_theme[0],1))
     play=ImageTk.PhotoImage(file="data/play.png")
     play=ImageTk.PhotoImage(file="data/play.png")
     pause=ImageTk.PhotoImage(file="data/pause.png")
@@ -10345,7 +10369,7 @@ def load_im(con=0):
 
     minimize=ImageTk.PhotoImage(file="data/minimize.png")
     quit=ImageTk.PhotoImage(file="data/quit.png")
-    circlex=ImageTk.PhotoImage(file="data/circlex.png")
+    circlex=ImageTk.PhotoImage(fcircle(50,"#000000",_theme[0],2))
     add=ImageTk.PhotoImage(file="data/add.png")
     add2=ImageTk.PhotoImage(file="data/add2.png")
 
@@ -10519,14 +10543,12 @@ def load_im(con=0):
     load_1=draw_load(40,5)
     load_2=draw_load(30,4)
 
-    im=Image.new("RGBA",(200,200),(0,0,0,0))
-    draw=ImageDraw.Draw(im)
 
-    draw.ellipse((0,0,200,200),fill=(*hex_to_rgb(_theme[1][-1]),255),outline=(*hex_to_rgb(_theme[1][-1]),255))
 
-    im=im.resize((50,50))
 
-    progx=im
+
+
+    progx=fcircle(50,(*hex_to_rgb(_theme[1][-1]),255),(*hex_to_rgb(_theme[1][-1]),255),1)
 
 
 
@@ -12221,7 +12243,9 @@ def can_label(x,y):
 
 
 
-                                        if s[0]==songs[-1][0]:
+                                        if 88+15<=y<=88+15+int(can2["height"]):
+
+
 
                                             x_=cx+12.5+int(frame.place_info()["x"])
                                             y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12252,7 +12276,8 @@ def can_label(x,y):
                                         mot_val_can2=can2.create_text(cx,cy+12.5+6+5,text=txt,fill=col1,font=("FreeMono",10),anchor="c")
 
 
-                                        if s[0]==songs[-1][0]:
+                                        if 88+15<=y<=88+15+int(can2["height"]):
+
 
                                             x_=cx+int(frame.place_info()["x"])
                                             y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12279,7 +12304,8 @@ def can_label(x,y):
 
 
 
-                                        if s[0]==songs[-1][0]:
+                                        if 88+15<=y<=88+15+int(can2["height"]):
+
 
                                             x_=cx+int(frame.place_info()["x"])
                                             y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12309,7 +12335,8 @@ def can_label(x,y):
 
                                         mot_val_can2=can2.create_text(cx,cy+12.5+6+5,text=txt,fill=col1,font=("FreeMono",10),anchor="c")
 
-                                        if s[0]==songs[-1][0]:
+                                        if 88+15<=y<=88+15+int(can2["height"]):
+
 
                                             x_=cx+int(frame.place_info()["x"])
                                             y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12369,7 +12396,9 @@ def can_label(x,y):
 
 
 
-                                    if p==ar_pl[-1]:
+                                    if 88+15<=y<=88+15+int(can2["height"]):
+
+
 
                                         x_=cx+int(frame.place_info()["x"])
                                         y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12392,7 +12421,9 @@ def can_label(x,y):
                                     mot_val_can2=can2.create_text(cx+12.5,cy+12.5+6+5,text="delete playlist",fill=col1,font=("FreeMono",10),anchor="e")
 
 
-                                    if p==ar_pl[-1]:
+
+                                    if 88+15<=y<=88+15+int(can2["height"]):
+
 
                                         x_=cx+12.5+int(frame.place_info()["x"])
                                         y_=cy+12.5+6+5+int(frame.place_info()["y"])-can2.canvasy(0)
@@ -12477,7 +12508,7 @@ def draw_effects(w,h,val,_col_,con,col2=None):
     global theme_st2,te_var
     global _theme
 
-    vr=10
+    vr=4
 
     if col2!=None:
         vr=1
@@ -13253,9 +13284,9 @@ def adjust_theme():
     conf_stheme=0
 
 
-    if c==69:
+    if c==58:
 
-        im=Image.open("data/circle.png")
+        im=Image.open("data/favourite2.png")
         imx,imy=im.size
 
         if im.getpixel((int(imx/2),int(imy/2)))[:-1]==hex_to_rgb(col):
@@ -13266,7 +13297,7 @@ def adjust_theme():
     if unchanged==0 and conf_stheme==0:
         
 
-        theme_txt="Changing icons theme!"
+        theme_txt="Changing icon's theme!"
 
         can_outline_st=19
 
@@ -13280,7 +13311,7 @@ def adjust_theme():
 
 
 
-        theme_txt="Icons theme changed!"
+        theme_txt="Icon's theme changed!"
 
         can_outline_st=19
 
@@ -15297,43 +15328,52 @@ def check_theme_attr():
     global def_lb
 
 
+    global theme_ent_tm
+
+
+
+
+
     if theme_st2==1 and con_theme==0:
 
 
-        if te_var!=theme_attr[0] or op_var!=theme_attr[1] or effect!=theme_attr[2][0] or effect_val!=theme_attr[2][1]:
-
-            theme_attr=[te_var,op_var,[effect,effect_val]]
-
-            can_theme.delete(bg_region)
-            can_theme.delete(bg_region2_)
+        if time.time()-theme_ent_tm>=3:
 
 
-            sel_col=te_var
+            if te_var!=theme_attr[0] or op_var!=theme_attr[1] or effect!=theme_attr[2][0] or effect_val!=theme_attr[2][1]:
+
+                theme_attr=[te_var,op_var,[effect,effect_val]]
+
+                can_theme.delete(bg_region)
+                can_theme.delete(bg_region2_)
 
 
-
-
-
+                sel_col=te_var
 
 
 
 
 
-            tx=int(can_theme_ent.place_info()["x"])-int(can_theme.place_info()["x"])
-            ty=int(can_theme_ent.place_info()["y"])-int(can_theme.place_info()["y"])
-
-            can_theme.delete(te_border[1])
-
-            if te_var=="":
 
 
-                te_border[1]=draw_round_rec(can_theme,tx-5,ty-5, tx+int(can_theme_ent["width"])+5,ty+int(can_theme_ent["height"])+5,8,_theme[0],"#000000",1)
-            else:
-                try:
-                    te_border[1]=draw_round_rec(can_theme,tx-5,ty-5, tx+int(can_theme_ent["width"])+5,ty+int(can_theme_ent["height"])+5,8,te_var,"#000000",1)
-                except:
+
+
+
+                tx=int(can_theme_ent.place_info()["x"])-int(can_theme.place_info()["x"])
+                ty=int(can_theme_ent.place_info()["y"])-int(can_theme.place_info()["y"])
+
+                can_theme.delete(te_border[1])
+
+                if te_var=="":
+
 
                     te_border[1]=draw_round_rec(can_theme,tx-5,ty-5, tx+int(can_theme_ent["width"])+5,ty+int(can_theme_ent["height"])+5,8,_theme[0],"#000000",1)
+                else:
+                    try:
+                        te_border[1]=draw_round_rec(can_theme,tx-5,ty-5, tx+int(can_theme_ent["width"])+5,ty+int(can_theme_ent["height"])+5,8,te_var,"#000000",1)
+                    except:
+
+                        te_border[1]=draw_round_rec(can_theme,tx-5,ty-5, tx+int(can_theme_ent["width"])+5,ty+int(can_theme_ent["height"])+5,8,_theme[0],"#000000",1)
 
 
 
@@ -15344,36 +15384,36 @@ def check_theme_attr():
 
 
 
-            
+                
 
-            try:
+                try:
 
-                bg_region2_=can_theme.create_image(bg_region_[1][0],bg_region_[1][1],image=conf_bg(sel_col),anchor="nw")
-    
-            except:
-                pass
-
-
-            try:
-
-                bg_region=can_theme.create_line(bg_region_[1],fill=te_var)
-                if no_bg_st==1:
-                    can_theme.itemconfig(def_lb,fill=te_var)
-
-            except:
-                bg_region=can_theme.create_line(bg_region_[1],fill=_theme[0])
-    
-                if no_bg_st==1:
-                    can_theme.itemconfig(def_lb,fill=_theme[0])
-
-            no_bg_eff(effect,effect_val,_theme[0])
+                    bg_region2_=can_theme.create_image(bg_region_[1][0],bg_region_[1][1],image=conf_bg(sel_col),anchor="nw")
+        
+                except:
+                    pass
 
 
+                try:
+
+                    bg_region=can_theme.create_line(bg_region_[1],fill=te_var)
+                    if no_bg_st==1:
+                        can_theme.itemconfig(def_lb,fill=te_var)
+
+                except:
+                    bg_region=can_theme.create_line(bg_region_[1],fill=_theme[0])
+        
+                    if no_bg_st==1:
+                        can_theme.itemconfig(def_lb,fill=_theme[0])
+
+                no_bg_eff(effect,effect_val,_theme[0])
 
 
 
 
-            
+
+
+                
 
 
 
@@ -15930,6 +15970,7 @@ def can_theme_b1(e):
                         op_var1_=0
 
                         op_var=str(op_var1_)+","+str(op_var2_)
+                        draw_op(op_ar[op_][0],op_ar[op_][1],op_var1_,0)
 
                     elif e.x>op_ar[op_][0]+100:
 
@@ -15939,18 +15980,19 @@ def can_theme_b1(e):
                         op_var1_=1
 
                         op_var=str(op_var1_)+","+str(op_var2_)
+                        draw_op(op_ar[op_][0],op_ar[op_][1],op_var1_,0)
                     elif op_ar[op_][0]<=e.x<=op_ar[op_][0]+100:
 
                         theme_drag_st=1
 
-                        x=e.x-op_ar[op_][0]
+                        #x=e.x-op_ar[op_][0]
 
-                        op_var1_=x/100
+                        #op_var1_=x/100
 
-                        op_var=str(op_var1_)+","+str(op_var2_)
+                        #op_var=str(op_var1_)+","+str(op_var2_)
 
 
-                    draw_op(op_ar[op_][0],op_ar[op_][1],op_var1_,0)
+                    
 
                     return
 
@@ -16120,6 +16162,9 @@ def conf_bg(col):
     global _bim_
     global effect,effect_val
     global ch_im
+
+
+
 
 
     im=tbg3
@@ -16473,6 +16518,7 @@ def draw_theme(con=0):
     global p_im,n_im
     global theme_txt
     global sett_m
+    global theme_ent_tm
 
 
 
@@ -16598,6 +16644,8 @@ def draw_theme(con=0):
 
 
     can_theme_ent.place(in_=root,x=77-1+1+(10+25+5)+20,y=19+1+(25+12.5+5))
+
+    theme_ent_tm=time.time()
 
 
 
@@ -16997,6 +17045,8 @@ def draw_theme(con=0):
     theme_st2=1
     draw_can()
     draw_cur_(1)
+
+
 
 th_col=0
 th_col_=""
@@ -18305,7 +18355,7 @@ def can_search_insert():
 
         cs_i_st=1
 
-    root.after(450,can_search_insert)
+    root.after(150,can_search_insert)
 
 def can_search_b1(e):
     global can_search
@@ -18597,7 +18647,7 @@ def can_npl_insert():
                 fill=_theme[0])
 
         cnpl_i_st=1
-    root.after(450,can_npl_insert)
+    root.after(150,can_npl_insert)
 
 
 def can_npl_b1(e):
@@ -18901,6 +18951,8 @@ cte_txt,cte_txt1,cte_txt2=[0,0],"",""
 
 te_var=""
 te_border=[0,0]
+
+theme_ent_tm=0
 def can_theme_ent_kp(e):
     global te_var
     global can_theme_ent
@@ -18910,9 +18962,8 @@ def can_theme_ent_kp(e):
     global cte_txt1,cte_txt2
     global can_theme_ent_sel_st
     global can_theme_ent_sel_
-
-
     global up_theme
+    global theme_ent_tm
 
     if not up_theme==None:
 
@@ -18929,6 +18980,9 @@ def can_theme_ent_kp(e):
     te_var=cte_txt1+cte_txt2
 
     can_theme_ent_txt()
+
+
+    theme_ent_tm=time.time()
 
 
     
@@ -19011,7 +19065,7 @@ def can_theme_ent_insert():
     else:
         can_theme_ent.delete(cte_i)
 
-    root.after(450,can_theme_ent_insert)
+    root.after(150,can_theme_ent_insert)
 
 def can_theme_ent_b1(e):
     global can_theme_ent
@@ -19076,6 +19130,7 @@ def can_theme_ent_bs(e):
     global te_border
     global cte_txt1,cte_txt2,can_theme_ent_sel_st,can_theme_ent_sel_
     global up_theme
+    global theme_ent_tm
 
     if not up_theme==None:
 
@@ -19096,6 +19151,8 @@ def can_theme_ent_bs(e):
     te_var=cte_txt1+cte_txt2
 
     can_theme_ent_txt()
+
+    theme_ent_tm=time.time()
     
 
 
