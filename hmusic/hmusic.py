@@ -612,7 +612,7 @@ def change_theme(pcol):
 
         im=Image.open("data/im_ref/"+i)
 
-        if not i=="no-music":
+        if not i=="no-music.png":
 
             im=im.resize((120,120))
 
@@ -905,7 +905,14 @@ def draw_wave_():
 
 
 
-                sig.append(-amplitude*amp*current_volume)
+                #sig.append(-amplitude*amp*current_volume)
+
+                if amplitude<0:
+                    amplitude=-amplitude
+
+                sig.append(amplitude*amp*current_volume)
+
+
 
 
                 xn=int((w-40)/xv)
@@ -989,7 +996,29 @@ def draw_wave():
                 for a in range(len(sig)):
 
                     sig2.append(x)
-                    sig2.append(sig[a]+sig_amp[1])
+                    sig2.append(-sig[a]+sig_amp[1])
+
+
+
+
+
+                    if not a ==len(sig)-1:
+
+                        x+=xv
+
+
+                c=len(sig)-1
+
+
+                for a in range(len(sig)):
+
+                    sig2.append(x)
+                    sig2.append(sig[c]+sig_amp[1])
+
+
+                    c-=1
+
+                    x-=xv
 
 
 
@@ -997,33 +1026,29 @@ def draw_wave():
 
 
 
+                if lst==0 and st!=4 and lyric_st==0 and root_st==0 and vid_st==0:
 
-                    x+=xv
+                    if len(sig2)>8:
 
-
-                    if lst==0 and st!=4 and lyric_st==0 and root_st==0 and vid_st==0:
-
-                        if len(sig2)>4:
-
-                            
+                        
 
 
 
-                                if not tts>tot_tm_:
+                            if not tts>tot_tm_:
 
 
-                                    """
-                                    wave_im[0]=ImageTk.PhotoImage(wave_im_(sig2,_theme[0]))
+                                """
+                                wave_im[0]=ImageTk.PhotoImage(wave_im_(sig2,_theme[0]))
 
-                                    if len(sig2)==20:
-                                        wave_im_(sig2,_theme[0]).show()
+                                if len(sig2)==20:
+                                    wave_im_(sig2,_theme[0]).show()
 
-                                    can.itemconfig(wave_im[1],image=wave_im[0])
+                                can.itemconfig(wave_im[1],image=wave_im[0])
 
-                                    """
+                                """
 
-                                    
-                                    can.coords(sig_,*sig2)
+                                
+                                can.coords(sig_,*sig2)
 
 
 
@@ -1034,7 +1059,7 @@ def draw_wave():
 
     except Exception as e:
 
-        #print(e)
+        print(e)
         pass
 
     root.after(4,draw_wave)
@@ -9168,18 +9193,20 @@ def draw_can(con=0):
 
                       
 
-                                sig_=can.create_line(sig2,fill=_theme[0],width=1)
+                                sig_=can.create_polygon(sig2,fill=_theme[0],outline=_theme[0],width=1)
 
                                 #wave_im[0]=ImageTk.PhotoImage(wave_im_(sig2,_theme[0]))
                                 #wave_im[1]=can.create_image(0,0,image=wave_im[0],anchor="nw")
 
 
 
-                            except:
+                            except Exception as e:
+
+                                print(e)
 
                          
 
-                                sig_=can.create_line(0,0,0,0,fill=_theme[0],width=1)
+                                sig_=can.create_polygon(0,0,0,0,fill=_theme[0],outline=_theme[0],width=1)
 
 
                                 #wave_im[0]=ImageTk.PhotoImage(wave_im_([],_theme[0]))
@@ -10324,7 +10351,7 @@ def load_im(con=0):
     circle4=ImageTk.PhotoImage(fcircle(20,_theme[0],_theme[0],1))
     circle5=ImageTk.PhotoImage(fcircle(7,_theme[0],_theme[0],1))
     circle6=ImageTk.PhotoImage(fcircle(4,_theme[0],_theme[0],1))
-    circle7=ImageTk.PhotoImage(fcircle(8,_theme[0],"#000000",1))#ImageTk.PhotoImage(file="data/circle7.png")
+    circle7=ImageTk.PhotoImage(fcircle(10,_theme[0],"#000000",1))
 
     col=hex_to_rgb(_theme[0])
     mxc=max(col)
@@ -16005,6 +16032,7 @@ def can_theme_b1(e):
                         op_var2_=0
 
                         op_var=str(op_var1_)+","+str(op_var2_)
+                        draw_op(op_ar[op_][0],op_ar[op_][1],op_var2_,1)
 
                     elif e.x>op_ar[op_][0]+100:
 
@@ -16013,17 +16041,18 @@ def can_theme_b1(e):
                         op_var2_=1
 
                         op_var=str(op_var1_)+","+str(op_var2_)
+                        draw_op(op_ar[op_][0],op_ar[op_][1],op_var2_,1)
                     elif op_ar[op_][0]<=e.x<=op_ar[op_][0]+100:
 
                         theme_drag_st=1
 
-                        x=e.x-op_ar[op_][0]
+                        #x=e.x-op_ar[op_][0]
 
-                        op_var2_=x/100
+                        #op_var2_=x/100
 
-                        op_var=str(op_var1_)+","+str(op_var2_)
+                        #op_var=str(op_var1_)+","+str(op_var2_)
 
-                    draw_op(op_ar[op_][0],op_ar[op_][1],op_var2_,1)
+                    
 
                     return
 
